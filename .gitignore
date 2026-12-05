@@ -34,6 +34,9 @@ UpgradeLog*.htm
 # Agent workspace
 .freebuff/
 
+# Build output
+[Bb]uild/
+
 # Crash reports
 sysinfo.txt
 *.stackdump
