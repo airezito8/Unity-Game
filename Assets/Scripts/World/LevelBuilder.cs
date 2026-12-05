@@ -1037,19 +1037,94 @@ public static class LevelBuilder
     {
         switch (map.propSet)
         {
+            case 0: BuildPlazaDistrict(); break;
             case 1: BuildDocks(); break;
             case 2: BuildIndustrialYard(); break;
         }
     }
 
-    /// <summary>Estaleiro: cais de madeira, amarrações, gruas e bidões.</summary>
+    /// <summary>Praça central: memorial, mobiliário urbano, paragem e quiosque.</summary>
+    static void BuildPlazaDistrict()
+    {
+        const float top = 1.25f;
+
+        // memorial de guerra no centro da plataforma, à volta do mastro
+        for (int i = 0; i < 4; i++)
+        {
+            float sx = (i % 2 == 0) ? -1f : 1f;
+            float sz = (i < 2) ? -1f : 1f;
+            var p = new Vector3(sx * 3.1f, top + 1.7f, sz * 3.1f);
+            Box("MemorialPylon", p, new Vector3(0.52f, 3.4f, 0.52f), concreteLight);
+            Box("MemorialCap", p + Vector3.up * 1.8f, new Vector3(0.9f, 0.18f, 0.9f), metalDark, false);
+            Box("MemorialLamp", p + Vector3.up * 1.95f, new Vector3(0.24f, 0.14f, 0.24f), glassGlow, false);
+        }
+        Box("MemorialBeamA", new Vector3(0f, top + 3.35f, 3.1f), new Vector3(6.7f, 0.32f, 0.48f), concrete);
+        Box("MemorialBeamB", new Vector3(0f, top + 3.35f, -3.1f), new Vector3(6.7f, 0.32f, 0.48f), concrete);
+        Box("MemorialBeamC", new Vector3(3.1f, top + 3.35f, 0f), new Vector3(0.48f, 0.32f, 6.7f), concrete);
+        Box("MemorialBeamD", new Vector3(-3.1f, top + 3.35f, 0f), new Vector3(0.48f, 0.32f, 6.7f), concrete);
+        Box("MemorialPlaque", new Vector3(0f, top + 0.55f, -3.45f), new Vector3(2.3f, 0.85f, 0.12f), metalDark, false);
+
+        // bancos virados para o memorial
+        Bench(new Vector3(-5.5f, top, 0f), 90f);
+        Bench(new Vector3(5.5f, top, 0f), -90f);
+        Bench(new Vector3(0f, top, -5.5f), 0f);
+        Bench(new Vector3(0f, top, 5.5f), 180f);
+
+        // canteiros nos quatro eixos da praça
+        Planter(new Vector3(9.5f, 0f, 0f), 0f);
+        Planter(new Vector3(-9.5f, 0f, 0f), 0f);
+        Planter(new Vector3(0f, 0f, 9.5f), 90f);
+        Planter(new Vector3(0f, 0f, -9.5f), 90f);
+
+        // iluminação suspensa entre os canteiros
+        StringLights(new Vector3(-9.5f, 4.7f, 0f), new Vector3(9.5f, 4.7f, 0f), 0.55f, 9);
+        StringLights(new Vector3(0f, 4.7f, -9.5f), new Vector3(0f, 4.7f, 9.5f), 0.55f, 9);
+
+        // paragem de autocarro a norte
+        BusShelter(new Vector3(-13.4f, 0f, 19.6f), 0f);
+
+        // quiosque a sul
+        Kiosk(new Vector3(9.6f, 0f, -18.6f), 180f);
+
+        // esplanada a nordeste
+        ParasolTable(new Vector3(12.2f, 0f, 22.4f));
+        Bench(new Vector3(16.4f, 0f, 23.6f), -110f);
+
+        // passadeira de acesso e floreiras junto ao perímetro
+        Box("CurbRamp", new Vector3(0f, 0.06f, 17.4f), new Vector3(6.2f, 0.12f, 2.4f), curb, false);
+        Planter(new Vector3(-26f, 0f, -2.5f), 90f);
+        Planter(new Vector3(26f, 0f, 2.5f), 90f);
+
+        Debug.Log("[FPS] Mapa: " + map.name);
+    }
+
+    /// <summary>Estaleiro: cais, água, navio atracado, armazém, gruas e pilhas de contentores.</summary>
     static void BuildDocks()
     {
+        var water = Mat.Lit(new Color(0.05f, 0.09f, 0.11f), 0.94f, 0.3f);
+
+        // espelho de água a norte, protegido por um cais baixo
+        Box("QuayWater", new Vector3(0f, 0.035f, 32.6f), new Vector3(62f, 0.02f, 2.6f), water, false);
+        Box("QuayWall", new Vector3(0f, 0.32f, 31.2f), new Vector3(62f, 0.64f, 0.5f), concreteDark);
+        Box("QuayLip", new Vector3(0f, 0.68f, 31.2f), new Vector3(62f, 0.1f, 0.72f), concreteLight, false);
+
+        // boias e amarrações
+        for (int i = -3; i <= 3; i++)
+        {
+            Cylinder("Buoy", new Vector3(i * 8.6f, 0.26f, 32.4f), new Vector3(0.42f, 0.42f, 0.42f), paint);
+            Box("BuoyBand", new Vector3(i * 8.6f, 0.26f, 32.4f), new Vector3(0.46f, 0.14f, 0.46f), rust, false);
+            Cable(new Vector3(i * 8.6f, 1.02f, 30.2f), new Vector3(i * 8.6f, 0.5f, 33.2f), 0.25f);
+        }
+
         // cais de madeira a norte e a sudoeste
         for (int i = 0; i < 10; i++)
             Box("DeckPlank", new Vector3(-9f + i * 2f, 0.1f, 27f), new Vector3(1.85f, 0.14f, 7.4f), wood, false);
         for (int i = 0; i < 8; i++)
             Box("DeckPlank", new Vector3(-27f, 0.1f, -8f + i * 2f), new Vector3(6.4f, 0.14f, 1.85f), wood, false);
+        for (int i = 0; i < 6; i++)
+            Box("DeckPlank", new Vector3(-20f + i * 1.9f, 0.1f, 24.5f), new Vector3(1.75f, 0.14f, 3.2f), wood, false);
+        for (int i = 0; i < 6; i++)
+            Box("DeckPlank", new Vector3(12f + i * 1.9f, 0.1f, 24.5f), new Vector3(1.75f, 0.14f, 3.2f), wood, false);
 
         // postes de amarração
         for (int i = -2; i <= 2; i++)
@@ -1057,6 +1132,22 @@ public static class LevelBuilder
             Cylinder("Bollard", new Vector3(i * 7.5f, 0.5f, 30.2f), new Vector3(0.5f, 0.5f, 0.5f), iron);
             Box("BollardCap", new Vector3(i * 7.5f, 1.02f, 30.2f), new Vector3(0.72f, 0.1f, 0.72f), metalDark, false);
         }
+        Cylinder("Bollard", new Vector3(-16f, 0.5f, 30.2f), new Vector3(0.5f, 0.5f, 0.5f), iron);
+        Cylinder("Bollard", new Vector3(16f, 0.5f, 30.2f), new Vector3(0.5f, 0.5f, 0.5f), iron);
+
+        // navio atracado ao largo do muro norte (silhueta)
+        Box("ShipHull", new Vector3(-4f, 6.4f, 41f), new Vector3(32f, 7.6f, 8f), rust);
+        var bow = Box("ShipBow", new Vector3(-21f, 6.0f, 41f), new Vector3(8f, 5.6f, 6.4f), rust);
+        bow.transform.Rotate(0f, 0f, 18f);
+        Box("ShipDeck", new Vector3(-4f, 10.3f, 41f), new Vector3(32.4f, 0.4f, 8.2f), metalDark);
+        Box("ShipBridge", new Vector3(-12f, 12.9f, 41f), new Vector3(7f, 5.2f, 5f), metal);
+        Box("ShipBridgeGlass", new Vector3(-12f, 13.9f, 43.3f), new Vector3(5.8f, 1.2f, 0.12f), glassCool, false);
+        Box("ShipFunnel", new Vector3(-16.5f, 14.4f, 41.2f), new Vector3(1.6f, 3.4f, 1.8f), metalDark);
+        for (int i = 0; i < 3; i++)
+            Box("ShipContainer", new Vector3(-0.5f + i * 6.4f, 11.9f, 41f), new Vector3(6f, 2.8f, 2.7f),
+                i == 1 ? rust : Mat.Lit(new Color(0.18f, 0.28f, 0.34f), 0.3f, 0.5f));
+        Box("ShipMast", new Vector3(-4f, 14.1f, 44.4f), new Vector3(0.2f, 7.4f, 0.2f), metal);
+        Box("ShipMastLight", new Vector3(-4f, 17.8f, 44.4f), Vector3.one * 0.32f, glassGlow, false);
 
         // gruas portuárias
         for (int i = 0; i < 2; i++)
@@ -1070,6 +1161,15 @@ public static class LevelBuilder
             Box("CraneFoot", new Vector3(x, 0.4f, 25f), new Vector3(3.2f, 0.8f, 3.2f), concreteDark);
         }
 
+        // armazém aberto a poente, encostado ao alinhamento dos prédios
+        BuildDockShed(new Vector3(-26.5f, 0f, 9f));
+
+        // pilhas de contentores a criar corredores
+        ContainerStack(new Vector3(-27f, 0f, 24f), 90f, 2);
+        ContainerStack(new Vector3(27f, 0f, 23f), 90f, 2);
+        ContainerStack(new Vector3(-27f, 0f, -25f), 0f, 2);
+        ContainerStack(new Vector3(25f, 0f, -26f), 0f, 1);
+
         // tanques de combustível e pilhas de caixas
         for (int i = 0; i < 2; i++)
             Cylinder("FuelTank", new Vector3(-17f + i * 8f, 1.4f, -27f), new Vector3(3.6f, 1.4f, 3.6f), rust);
@@ -1082,23 +1182,69 @@ public static class LevelBuilder
             if (i % 3 == 0) Crate(p + new Vector3(0.8f, 1.15f, 0.2f), Random.Range(0f, 90f), 0.8f);
         }
 
+        // caixas de peixe e redes junto ao cais
+        for (int i = 0; i < 4; i++)
+        {
+            Crate(new Vector3(13.5f + i * 1.35f, 0f, 29.2f), 8f + i * 4f, 0.7f);
+            Crate(new Vector3(-14.5f - i * 1.35f, 0f, 29.2f), -8f - i * 3f, 0.7f);
+        }
+        for (int i = 0; i < 3; i++)
+        {
+            var net = Box("FishingNet", new Vector3(15f + i * 1.8f, 0.06f, 27.9f), new Vector3(1.9f, 0.05f, 1.6f), tarp, false);
+            net.transform.Rotate(0f, 20f + i * 15f, 0f);
+            var net2 = Box("FishingNet", new Vector3(-16f - i * 1.8f, 0.06f, 27.9f), new Vector3(1.9f, 0.05f, 1.6f), tarp, false);
+            net2.transform.Rotate(0f, -20f - i * 15f, 0f);
+        }
+
         // paletes e sacos de areia na doca
         for (int i = 0; i < 5; i++)
             Box("Pallet", new Vector3(13f + i * 1.6f, 0.12f, -24f), new Vector3(1.35f, 0.14f, 1.35f), wood, false);
         Sandbag(new Vector3(-13f, 0f, 16f), 20f);
         Sandbag(new Vector3(16f, 0f, 12f), -35f);
 
+        // torres de iluminação do cais
+        FloodMast(new Vector3(-16f, 0f, 31.2f), 180f, 8.6f, new Color(0.72f, 0.85f, 1f), 6.2f, 26f);
+        FloodMast(new Vector3(16f, 0f, 31.2f), 180f, 8.6f, new Color(0.72f, 0.85f, 1f), 6.2f, 26f);
+
         // poças grandes de água do rio
-        var water = Mat.Lit(new Color(0.05f, 0.09f, 0.11f), 0.94f, 0.3f);
         Box("DockWater", new Vector3(-27f, 0.055f, 20f), new Vector3(9f, 0.02f, 12f), water, false);
         Box("DockWater", new Vector3(-24f, 0.055f, -18f), new Vector3(11f, 0.02f, 8f), water, false);
 
         Debug.Log("[FPS] Mapa: " + map.name);
     }
 
-    /// <summary>Pátio industrial: condutas elevadas, depósitos, tapete rolante e vedações.</summary>
+    static void BuildDockShed(Vector3 feet)
+    {
+        // armazém de três paredes, telhado e interior com carga
+        Box("ShedBack", feet + new Vector3(0f, 2.4f, 4f), new Vector3(8f, 4.8f, 0.4f), concrete);
+        Box("ShedWest", feet + new Vector3(-4f, 2.4f, 0f), new Vector3(0.4f, 4.8f, 8f), concrete);
+        Box("ShedEastTop", feet + new Vector3(4f, 3.8f, 0f), new Vector3(0.4f, 2f, 8f), concrete);
+        Box("ShedRoof", feet + new Vector3(0f, 4.95f, 0f), new Vector3(8.6f, 0.25f, 8.6f), metalDark);
+        Box("ShedRoofLip", feet + new Vector3(0f, 4.75f, -4.35f), new Vector3(8.8f, 0.22f, 0.5f), rust, false);
+
+        // interior: bancada, caixas e um ponto de luz
+        Box("ShedBench", feet + new Vector3(-2.4f, 0.55f, 2.6f), new Vector3(2.6f, 1.1f, 0.9f), wood);
+        Crate(feet + new Vector3(1.6f, 0f, 2.4f), 12f, 0.95f);
+        Crate(feet + new Vector3(2.4f, 0f, 1.4f), -22f, 0.8f);
+        Crate(feet + new Vector3(1.4f, 0f, -1.6f), 30f, 1.05f);
+        Barrel(feet + new Vector3(-1.8f, 0f, -1.8f));
+
+        var lightGO = new GameObject("ShedLight");
+        lightGO.transform.SetParent(root, false);
+        lightGO.transform.position = feet + new Vector3(0f, 3.9f, 0.5f);
+        var l = lightGO.AddComponent<Light>();
+        l.type = LightType.Point;
+        l.range = 11f;
+        l.intensity = 2.6f;
+        l.color = new Color(1f, 0.8f, 0.55f);
+        l.shadows = LightShadows.None;
+    }
+
+    /// <summary>Pátio industrial: linha férrea, catwalk, ponte de tubagens, depósitos e máquinas.</summary>
     static void BuildIndustrialYard()
     {
+        // linha férrea a sul
+        RailTrack(0f, -31.5f, 60f);
         // condutas elevadas a norte
         for (int k = 0; k < 3; k++)
         {
@@ -1150,7 +1296,337 @@ public static class LevelBuilder
         Sandbag(new Vector3(-12f, 0f, -12f), 8f);
         Sandbag(new Vector3(12f, 0f, 12f), -20f);
 
+        // passadiço elevado no edifício leste, com escadas de acesso
+        Catwalk();
+
+        // ponte de tubagens entre os dois edifícios a norte
+        BuildPipeBridge(6.8f);
+
+        // máquinas e carga
+        Forklift(new Vector3(7.5f, 0f, -18.5f), 18f);
+        Trailer(new Vector3(-12.5f, 0f, 27f), 90f);
+        Generator(new Vector3(-29f, 0f, 15f), 90f);
+
+        for (int i = 0; i < 4; i++)
+        {
+            Barrel(new Vector3(22f, 0f, 20f + i * 1.2f));
+            Crate(new Vector3(24.5f, 0f, 19.5f + i * 1.1f), 15f + i * 8f, 0.75f);
+        }
+        Tires(new Vector3(-8f, 0f, 22f));
+        Pallet(new Vector3(2.5f, 0f, -23f), 12f);
+        Pallet(new Vector3(2.5f, 1.14f, -23f), -18f);
+
+        // faixas de perigo no tapete rolante
+        for (int i = -3; i <= 3; i++)
+            Box("Hazard", new Vector3(i * 2.2f, 1.41f, -25.7f), new Vector3(0.9f, 0.03f, 0.5f),
+                Mat.Lit(new Color(0.9f, 0.62f, 0.12f), 0.25f, 0f), false);
+
+        // torres de iluminação do pátio
+        FloodMast(new Vector3(-20f, 0f, 31f), 180f, 8.2f, new Color(1f, 0.82f, 0.6f), 6.4f, 26f);
+        FloodMast(new Vector3(20f, 0f, 31f), 180f, 8.2f, new Color(1f, 0.82f, 0.6f), 6.4f, 26f);
+
         Debug.Log("[FPS] Mapa: " + map.name);
+    }
+
+    static void RailTrack(float x, float z, float length)
+    {
+        for (int i = 0; i < Mathf.FloorToInt(length / 1.7f); i++)
+        {
+            float px = x - length * 0.5f + 0.85f + i * 1.7f;
+            Box("Sleeper", new Vector3(px, 0.07f, z), new Vector3(0.35f, 0.12f, 2.7f), wood, false);
+        }
+        Box("Rail", new Vector3(x, 0.14f, z - 0.72f), new Vector3(length, 0.12f, 0.12f), iron, false);
+        Box("Rail", new Vector3(x, 0.14f, z + 0.72f), new Vector3(length, 0.12f, 0.12f), iron, false);
+        Box("RailBed", new Vector3(x, 0.03f, z), new Vector3(length, 0.05f, 3.2f), asphaltWorn, false);
+    }
+
+    static void Catwalk()
+    {
+        const float deckY = 4.55f;
+        const float x = 10.15f;
+
+        Box("CatwalkDeck", new Vector3(x, deckY, -7.6f), new Vector3(1.85f, 0.2f, 9.4f), metal);
+        for (int i = 0; i < 4; i++)
+        {
+            float z = -12f + i * 3f;
+            Box("CatwalkPost", new Vector3(x, deckY * 0.5f, z), new Vector3(0.18f, deckY, 0.18f), metalDark);
+        }
+
+        // guardas
+        Box("CatwalkRail", new Vector3(x - 0.92f, deckY + 1.05f, -7.6f), new Vector3(0.08f, 0.1f, 9.4f), metal, false);
+        Box("CatwalkRail", new Vector3(x + 0.92f, deckY + 1.05f, -7.6f), new Vector3(0.08f, 0.1f, 9.4f), metal, false);
+        for (int i = 0; i < 7; i++)
+        {
+            float z = -12f + i * 1.5f;
+            Box("CatwalkBar", new Vector3(x - 0.92f, deckY + 0.55f, z), new Vector3(0.08f, 1.1f, 0.08f), metalDark, false);
+            Box("CatwalkBar", new Vector3(x + 0.92f, deckY + 0.55f, z), new Vector3(0.08f, 1.1f, 0.08f), metalDark, false);
+        }
+
+        // escadas para o piso (degraus de 0,4 m, dentro do stepOffset do jogador)
+        for (int i = 0; i < 11; i++)
+        {
+            float y = deckY - 0.2f - i * 0.4f;
+            float z = -2.7f + i * 0.4f;
+            Box("CatwalkStep", new Vector3(x, Mathf.Max(0.12f, y), z), new Vector3(1.85f, 0.2f, 0.44f), metalDark);
+        }
+        Box("CatwalkSupport", new Vector3(x, 1.1f, 1.7f), new Vector3(1.85f, 0.2f, 1.9f), metalDark);
+    }
+
+    static void BuildPipeBridge(float y)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            var pipe = Cylinder("BridgePipe", new Vector3(0f, y + i * 0.42f, 10f + i * 0.16f),
+                new Vector3(0.3f, 10f, 0.3f), i == 1 ? rust : metal);
+            pipe.transform.Rotate(0f, 0f, 90f);
+        }
+        Box("BridgeValve", new Vector3(-3.2f, y + 0.42f, 10.2f), new Vector3(0.55f, 1.0f, 0.55f), metalDark, false);
+        Box("BridgeValveWheel", new Vector3(-3.2f, y + 1.0f, 10.2f), new Vector3(0.9f, 0.1f, 0.9f), iron, false);
+
+        for (int i = 0; i < 2; i++)
+        {
+            float x = i == 0 ? -9.4f : 9.4f;
+            Box("BridgeSupport", new Vector3(x, y * 0.5f, 10f), new Vector3(0.35f, y, 0.35f), metalDark);
+        }
+    }
+
+    static void Forklift(Vector3 feet, float yaw)
+    {
+        var parent = new GameObject("Forklift");
+        parent.transform.SetParent(root, false);
+        parent.transform.position = feet;
+        parent.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+        var body = Box("ForkliftBody", feet + Vector3.up * 0.75f, new Vector3(2.2f, 1.1f, 1.5f),
+            Mat.Lit(new Color(0.85f, 0.62f, 0.12f), 0.3f, 0.4f));
+        body.transform.SetParent(parent.transform, true);
+        var seat = Box("ForkliftSeat", feet + Vector3.up * 1.42f, new Vector3(0.7f, 0.35f, 0.6f), metalDark);
+        seat.transform.SetParent(parent.transform, true);
+        Box("ForkliftGuard", feet + Vector3.up * 2.15f, new Vector3(1.8f, 0.12f, 1.5f), metal);
+        for (int i = 0; i < 2; i++)
+            Box("ForkliftGuardPost", feet + new Vector3(i == 0 ? -0.8f : 0.8f, 1.8f, 0.6f), new Vector3(0.12f, 0.9f, 0.12f), metalDark, false);
+
+        // mastro e forquilhas
+        Box("ForkliftMast", feet + new Vector3(1.2f, 1.5f, 0f), new Vector3(0.25f, 2.9f, 0.25f), metalDark);
+        Box("ForkliftFork", feet + new Vector3(2.05f, 0.35f, -0.35f), new Vector3(1.6f, 0.12f, 0.22f), iron);
+        Box("ForkliftFork", feet + new Vector3(2.05f, 0.35f, 0.35f), new Vector3(1.6f, 0.12f, 0.22f), iron);
+
+        for (int i = 0; i < 4; i++)
+        {
+            float sx = (i % 2 == 0) ? -0.8f : 0.8f;
+            float sz = (i < 2) ? -0.65f : 0.65f;
+            var wheel = Cylinder("ForkliftWheel", feet + new Vector3(sx, 0.4f, sz), new Vector3(0.8f, 0.18f, 0.8f), rubber);
+            wheel.transform.SetParent(parent.transform, true);
+            wheel.transform.Rotate(90f, 0f, 0f);
+        }
+    }
+
+    static void Trailer(Vector3 feet, float yaw)
+    {
+        var parent = new GameObject("Trailer");
+        parent.transform.SetParent(root, false);
+        parent.transform.position = feet;
+        parent.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+        var box = Box("TrailerBox", feet + Vector3.up * 1.8f, new Vector3(2.6f, 2.8f, 8.5f),
+            Mat.Lit(new Color(0.32f, 0.34f, 0.36f), 0.3f, 0.3f));
+        box.transform.SetParent(parent.transform, true);
+        var cover = Box("TrailerTarp", feet + Vector3.up * 3.25f, new Vector3(2.65f, 0.12f, 8.55f), tarp);
+        cover.transform.SetParent(parent.transform, true);
+
+        for (int i = 0; i < 4; i++)
+        {
+            float sz = -3f + (i / 2) * 6f;
+            float sx = (i % 2 == 0) ? -1.2f : 1.2f;
+            var wheel = Cylinder("TrailerWheel", feet + new Vector3(sx, 0.52f, sz), new Vector3(0.95f, 0.22f, 0.95f), rubber);
+            wheel.transform.SetParent(parent.transform, true);
+            wheel.transform.Rotate(0f, 0f, 90f);
+        }
+        Box("TrailerLeg", feet + new Vector3(0f, 0.45f, -3.9f), new Vector3(0.18f, 0.9f, 0.18f), metalDark, false);
+    }
+
+    static void Generator(Vector3 feet, float yaw)
+    {
+        var parent = new GameObject("Generator");
+        parent.transform.SetParent(root, false);
+        parent.transform.position = feet;
+        parent.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+        var body = Box("GeneratorBody", feet + Vector3.up * 1.0f, new Vector3(2.7f, 1.8f, 1.8f), metalDark);
+        body.transform.SetParent(parent.transform, true);
+        Box("GeneratorVent", feet + Vector3.up * 1.05f, new Vector3(0.9f, 1.2f, 1.85f), metal);
+        Box("GeneratorPanel", feet + Vector3.up * 1.35f, new Vector3(1.0f, 0.7f, 1.9f), paint, false);
+        Cylinder("GeneratorExhaust", feet + Vector3.up * 2.35f, new Vector3(0.18f, 0.7f, 0.18f), iron);
+        Box("GeneratorSkid", feet + Vector3.up * 0.12f, new Vector3(3.1f, 0.24f, 2.2f), metal, false);
+
+        for (int i = 0; i < 4; i++)
+            Box("GeneratorFin", feet + new Vector3(-1.15f, 0.55f + i * 0.22f, 0f), new Vector3(0.08f, 0.1f, 1.7f), metal, false);
+    }
+
+    // ------------------------------------------------------------------ helpers de mobiliário
+
+    static void Bench(Vector3 feet, float yaw)
+    {
+        var parent = new GameObject("Bench");
+        parent.transform.SetParent(root, false);
+        parent.transform.position = feet;
+        parent.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+        for (int i = 0; i < 3; i++)
+        {
+            var slat = Box("BenchSeat", Vector3.zero, new Vector3(1.9f, 0.09f, 0.17f), wood, false);
+            slat.transform.SetParent(parent.transform, false);
+            slat.transform.localPosition = new Vector3(0f, 0.46f, -0.22f + i * 0.22f);
+        }
+        for (int i = 0; i < 3; i++)
+        {
+            var back = Box("BenchBack", Vector3.zero, new Vector3(1.9f, 0.16f, 0.08f), wood, false);
+            back.transform.SetParent(parent.transform, false);
+            back.transform.localPosition = new Vector3(0f, 0.72f + i * 0.18f, -0.36f);
+            back.transform.localRotation = Quaternion.Euler(-12f, 0f, 0f);
+        }
+        for (int i = 0; i < 2; i++)
+        {
+            var leg = Box("BenchLeg", Vector3.zero, new Vector3(0.08f, 0.46f, 0.52f), metalDark, false);
+            leg.transform.SetParent(parent.transform, false);
+            leg.transform.localPosition = new Vector3(i == 0 ? -0.78f : 0.78f, 0.23f, 0f);
+        }
+    }
+
+    static void Planter(Vector3 feet, float yaw)
+    {
+        var body = Box("Planter", feet + Vector3.up * 0.45f, new Vector3(2.4f, 0.9f, 1.0f), concrete);
+        body.transform.Rotate(0f, yaw, 0f);
+        var soil = Box("PlanterSoil", feet + Vector3.up * 0.92f, new Vector3(2.1f, 0.06f, 0.75f),
+            Mat.Lit(new Color(0.1f, 0.08f, 0.06f), 0.1f, 0f), false);
+        soil.transform.Rotate(0f, yaw, 0f);
+
+        for (int i = 0; i < 4; i++)
+        {
+            var bush = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            bush.name = "PlanterBush";
+            bush.transform.SetParent(root, false);
+            Vector3 local = new Vector3(-0.75f + i * 0.5f, 1.05f, Random.Range(-0.15f, 0.15f));
+            bush.transform.position = feet + Quaternion.Euler(0f, yaw, 0f) * local;
+            bush.transform.localScale = new Vector3(0.55f, Random.Range(0.4f, 0.62f), 0.55f);
+            bush.GetComponent<Renderer>().sharedMaterial = foliage;
+            Object.Destroy(bush.GetComponent<Collider>());
+        }
+    }
+
+    static void StringLights(Vector3 a, Vector3 b, float sag, int bulbs)
+    {
+        Cable(a, b, sag);
+        var bulbMat = Mat.Glow(new Color(1f, 0.78f, 0.45f));
+        for (int i = 1; i < bulbs; i++)
+        {
+            float t = i / (float)bulbs;
+            Vector3 p = Vector3.Lerp(a, b, t);
+            p.y -= Mathf.Sin(t * Mathf.PI) * sag;
+            var bulb = Box("Bulb", p + Vector3.down * 0.12f, Vector3.one * 0.1f, bulbMat, false);
+            bulb.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+    }
+
+    static void BusShelter(Vector3 feet, float yaw)
+    {
+        Box("ShelterRoof", feet + new Vector3(0f, 2.7f, 0f), new Vector3(4.6f, 0.16f, 2.0f), metalDark);
+        Box("ShelterBack", feet + new Vector3(0f, 1.35f, 0.9f), new Vector3(4.4f, 2.3f, 0.07f), glassDark, false);
+        Box("ShelterSide", feet + new Vector3(-2.2f, 1.35f, 0f), new Vector3(0.07f, 2.3f, 1.8f), glassDark, false);
+        Box("ShelterSide", feet + new Vector3(2.2f, 1.35f, 0f), new Vector3(0.07f, 2.3f, 1.8f), glassDark, false);
+        for (int i = 0; i < 4; i++)
+        {
+            float x = (i % 2 == 0) ? -2.15f : 2.15f;
+            float z = (i < 2) ? -0.85f : 0.85f;
+            Box("ShelterPost", feet + new Vector3(x, 1.35f, z), new Vector3(0.1f, 2.7f, 0.1f), metal);
+        }
+        Box("ShelterSign", feet + new Vector3(0f, 2.96f, -0.6f), new Vector3(1.4f, 0.34f, 0.08f), paint, false);
+        Bench(feet + new Vector3(0f, 0f, 0.35f), 180f);
+
+        var strip = Box("ShelterLight", feet + new Vector3(0f, 2.58f, -0.2f), new Vector3(3.6f, 0.06f, 0.12f), glassGlow, false);
+        strip.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+    }
+
+    static void Kiosk(Vector3 feet, float yaw)
+    {
+        Box("KioskCounter", feet + new Vector3(0f, 0.55f, 0f), new Vector3(3.4f, 1.1f, 1.1f), wood);
+        Box("KioskTop", feet + new Vector3(0f, 1.13f, 0f), new Vector3(3.6f, 0.08f, 1.3f), metalDark, false);
+        Box("KioskBack", feet + new Vector3(0f, 1.7f, 1.5f), new Vector3(3.6f, 3.4f, 0.2f), concreteDark);
+        Box("KioskSide", feet + new Vector3(-1.8f, 1.7f, 0.2f), new Vector3(0.18f, 3.4f, 2.8f), concreteDark);
+        Box("KioskSide", feet + new Vector3(1.8f, 1.7f, 0.2f), new Vector3(0.18f, 3.4f, 2.8f), concreteDark);
+        var canopy = Box("KioskCanopy", feet + new Vector3(0f, 3.0f, -0.75f), new Vector3(4.2f, 0.12f, 2.6f), tarp, false);
+        canopy.transform.Rotate(-8f, 0f, 0f);
+        Box("KioskSign", feet + new Vector3(0f, 3.45f, 1.4f), new Vector3(2.4f, 0.7f, 0.12f), paint, false);
+
+        Crate(feet + new Vector3(2.6f, 0f, -0.6f), 20f, 0.75f);
+        Barrel(feet + new Vector3(-2.6f, 0f, -0.7f));
+        Bench(feet + new Vector3(0f, 0f, -2.3f), 0f);
+
+        var light = Box("KioskLamp", feet + new Vector3(0f, 2.86f, -0.3f), new Vector3(2.8f, 0.06f, 0.14f), glassGlow, false);
+        light.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+    }
+
+    static void ParasolTable(Vector3 feet)
+    {
+        Cylinder("ParasolPole", feet + Vector3.up * 1.35f, new Vector3(0.09f, 1.35f, 0.09f), metal);
+        var canopy = Cylinder("Parasol", feet + Vector3.up * 2.62f, new Vector3(3.0f, 0.1f, 3.0f), tarp);
+        canopy.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        Box("TableTop", feet + Vector3.up * 0.78f, new Vector3(1.3f, 0.08f, 1.3f), wood, false);
+        Cylinder("TableLeg", feet + Vector3.up * 0.39f, new Vector3(0.12f, 0.39f, 0.12f), metalDark);
+
+        for (int i = 0; i < 3; i++)
+        {
+            float a = (i * 120f + 30f) * Mathf.Deg2Rad;
+            var p = feet + new Vector3(Mathf.Cos(a) * 1.35f, 0f, Mathf.Sin(a) * 1.35f);
+            Cylinder("StoolLeg", p + Vector3.up * 0.35f, new Vector3(0.08f, 0.35f, 0.08f), metalDark);
+            Cylinder("StoolSeat", p + Vector3.up * 0.72f, new Vector3(0.55f, 0.06f, 0.55f), wood);
+        }
+    }
+
+    static void FloodMast(Vector3 feet, float yaw, float height, Color color, float intensity, float range)
+    {
+        Cylinder("FloodPole", feet + Vector3.up * (height * 0.5f), new Vector3(0.24f, height * 0.5f, 0.24f), metal);
+        Box("FloodCross", feet + Vector3.up * height, new Vector3(1.9f, 0.16f, 0.16f), metalDark);
+
+        for (int i = -1; i <= 1; i++)
+        {
+            var head = Box("FloodHead", feet + Vector3.up * (height - 0.15f) + new Vector3(i * 0.75f, 0f, 0.18f),
+                new Vector3(0.55f, 0.34f, 0.26f), metalDark, false);
+            head.transform.Rotate(18f, 0f, 0f);
+            var lens = Box("FloodLens", feet + Vector3.up * (height - 0.2f) + new Vector3(i * 0.75f, 0f, 0.32f),
+                new Vector3(0.42f, 0.24f, 0.05f), Mat.Glow(color), false);
+            lens.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        var lightGO = new GameObject("FloodLight");
+        lightGO.transform.SetParent(root, false);
+        lightGO.transform.position = feet + Vector3.up * (height - 0.3f);
+        lightGO.transform.rotation = Quaternion.Euler(24f, yaw, 0f);
+        var l = lightGO.AddComponent<Light>();
+        l.type = LightType.Point;
+        l.color = color;
+        l.intensity = intensity;
+        l.range = range;
+        l.shadows = LightShadows.None;
+    }
+
+    static void ContainerStack(Vector3 feet, float yaw, int layers)
+    {
+        for (int i = 0; i < layers; i++)
+        {
+            float y = 1.35f + i * 2.72f;
+            Material mat = (i % 2 == 0) ? Mat.Lit(new Color(0.16f, 0.27f, 0.35f), 0.28f, 0.5f) : rust;
+            var body = Box("CargoContainer", feet + new Vector3(0f, y, 0f), new Vector3(6f, 2.6f, 2.6f), mat);
+            body.transform.Rotate(0f, yaw + (i % 2 == 0 ? 0f : 3f), 0f);
+            var top = Box("ContainerRibTop", feet + new Vector3(0f, y + 1.34f, 0f), new Vector3(5.8f, 0.12f, 2.4f), metal, false);
+            top.transform.Rotate(0f, yaw, 0f);
+            for (int r = -2; r <= 2; r++)
+            {
+                Vector3 dir = Quaternion.Euler(0f, yaw, 0f) * new Vector3(r * 1.2f, 0f, 1.32f);
+                var rib = Box("ContainerRib", feet + dir + new Vector3(0f, y, 0f), new Vector3(0.14f, 2.5f, 0.08f), metalDark, false);
+                rib.transform.Rotate(0f, yaw, 0f);
+            }
+        }
     }
 
     // ------------------------------------------------------------------ primitivas

@@ -62,8 +62,9 @@ dos inimigos. Também funciona com o rato: cada linha tem setas `<` e `>`.
 
 ## Conteúdo do jogo
 
-- **Três mapas** gerados por código, com iluminação e paleta próprias: PRAÇA CENTRAL, ESTALEIRO (cais,
-  gruas, bidões e névoa fria) e PÁTIO INDUSTRIAL (condutas, depósitos, tapete rolante, vedações).
+- **Três mapas** gerados por código, com iluminação e paleta próprias: PRAÇA CENTRAL (memorial, esplanada,
+  quiosque e paragem), ESTALEIRO (cais sobre o rio, navio atracado, armazém, gruas e contentores) e PÁTIO
+  INDUSTRIAL (linha férrea, catwalk, ponte de tubagens, silos e tapete rolante).
 - **Mapa urbano** gerado por código: praça elevada com escadas, prédios com janelas iluminadas,
   contêineres, caixas, sacos de areia, carro destruído e postes de luz. As superfícies usam texturas
 de ruído tileáveis geradas em runtime, e a rua tem marcas de travão, tampas de esgoto, cartazes,

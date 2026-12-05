@@ -30,7 +30,7 @@ public static class MapCatalog
         {
             name = "PRAÇA CENTRAL",
             tagline = "SETOR 7 · ZONA URBANA",
-            description = "Praça elevada com escadas, prédios à volta e rua aberta. Mapa equilibrado, com cobertura em anel.",
+            description = "Praça elevada com memorial, esplanada, quiosque e paragem de autocarro. Ruas abertas e cobertura em anel.",
             propSet = 0,
             tint = Color.white,
             sunColor = new Color(1f, 0.82f, 0.62f),
@@ -46,7 +46,7 @@ public static class MapCatalog
         {
             name = "ESTALEIRO · DOCA 9",
             tagline = "PORTO FLUVIAL · NÉVOA FRIA",
-            description = "Docas de madeira, cabos de amarração e gruas. Luz fria e nevoeiro curto: os hostis aparecem de perto.",
+            description = "Cais de madeira sobre o rio, navio atracado, armazém aberto e pilhas de contentores. Nevoeiro frio e luz de cais.",
             propSet = 1,
             tint = new Color(0.84f, 0.9f, 1f),
             sunColor = new Color(0.7f, 0.8f, 1f),
@@ -62,7 +62,7 @@ public static class MapCatalog
         {
             name = "PÁTIO INDUSTRIAL",
             tagline = "FÁBRICA 4 · TURNO DA NOITE",
-            description = "Tubagens, depósitos e tapetes rolantes. Muita cobertura alta e barris a arder a iluminar os corredores.",
+            description = "Linha férrea, catwalk elevado, ponte de tubagens, silos e tapete rolante. Corredores apertados e luz quente.",
             propSet = 2,
             tint = new Color(1f, 0.9f, 0.78f),
             sunColor = new Color(1f, 0.66f, 0.42f),
@@ -73,6 +73,38 @@ public static class MapCatalog
             fogDensity = 0.0142f,
             skyTint = new Color(0.56f, 0.4f, 0.35f),
             atmosphere = 1.6f
+        },
+        new MapDef
+        {
+            name = "CITADEL 9 · ÓRBITA BAIXA",
+            tagline = "ESTAÇÃO ORBITAL · SETOR NEON",
+            description = "Praça de metal polido com anel holográfico, monólitos de energia e painéis neon. Céu profundo e reflexos frios.",
+            propSet = 3,
+            tint = new Color(0.82f, 0.9f, 1f),
+            sunColor = new Color(0.64f, 0.8f, 1f),
+            sunIntensity = 0.9f,
+            sunYaw = 34f,
+            sunPitch = 14f,
+            fogColor = new Color(0.1f, 0.16f, 0.27f),
+            fogDensity = 0.0102f,
+            skyTint = new Color(0.16f, 0.24f, 0.45f),
+            atmosphere = 1.5f
+        },
+        new MapDef
+        {
+            name = "NÚCLEO 07 · REATOR",
+            tagline = "REATOR DE FUSÃO · ZONA QUENTE",
+            description = "Núcleo cilíndrico incandescente, tubagens de arrefecimento e passadiços em anel. Luz verde-azul e calor laranja.",
+            propSet = 4,
+            tint = new Color(1f, 0.94f, 0.88f),
+            sunColor = new Color(1f, 0.72f, 0.5f),
+            sunIntensity = 1.0f,
+            sunYaw = -56f,
+            sunPitch = 18f,
+            fogColor = new Color(0.18f, 0.24f, 0.24f),
+            fogDensity = 0.0118f,
+            skyTint = new Color(0.28f, 0.42f, 0.45f),
+            atmosphere = 1.35f
         }
     };
 

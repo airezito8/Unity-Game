@@ -115,6 +115,8 @@ public class RuntimeSmokeTests
         Assert.NotNull(level, "Level não foi construído");
         Assert.NotNull(menuCanvas, "Canvas do menu principal não foi criado");
         Assert.AreEqual("Menu", Prop(gm, "State").ToString(), "O jogo devia arrancar no menu");
+        Assert.NotNull(GameObject.Find("MemorialPylon"), "Memorial da praça não foi construído");
+        Assert.NotNull(GameObject.Find("BusShelter") ?? GameObject.Find("ShelterRoof"), "Paragem da praça não foi construída");
 
         var enemyType = T("EnemyAI");
         Assert.NotNull(enemyType, "Tipo EnemyAI em falta");
@@ -170,6 +172,9 @@ public class RuntimeSmokeTests
         // atmosfera (chuva) do estaleiro
         var rain = GameObject.Find("Rain");
         Assert.NotNull(rain, "Atmosfera de chuva não foi criada no estaleiro");
+        Assert.NotNull(GameObject.Find("QuayWall"), "Cais do estaleiro não foi construído");
+        Assert.NotNull(GameObject.Find("ShipHull"), "Navio do estaleiro não foi construído");
+        Assert.NotNull(GameObject.Find("ShedRoof"), "Armazém do estaleiro não foi construído");
 
         // ---- avatar: aplica o operador como o menu faz (sem gravar preferências) ----
         var settingsType = T("GameSettings");
@@ -284,5 +289,42 @@ public class RuntimeSmokeTests
 
         Assert.IsFalse(HasFatal(), "Exceções em runtime:\n" + string.Join("\n---\n", errors));
         Debug.Log("[SMOKE] Granada, sniper, fúria do chefe e opções da pausa OK.");
+    }
+
+    [UnityTest]
+    public IEnumerator C_IndustrialMap_Boots()
+    {
+        StartCapture();
+        errors.Clear();
+
+        var settings = T("GameSettings");
+        var mapIndex = settings.GetField("MapIndex", BindingFlags.Public | BindingFlags.Static);
+        Assert.NotNull(mapIndex, "GameSettings.MapIndex em falta");
+        int original = (int)mapIndex.GetValue(null);
+        mapIndex.SetValue(null, 2);
+
+        var bootstrap = T("GameBootstrap");
+        bootstrap.GetField("AutoStartOnLoad").SetValue(null, true);
+
+        SceneManager.LoadScene("Main");
+        yield return null;
+
+        yield return WaitFor(delegate
+        {
+            var gm = Find("GameManager");
+            return gm != null && Prop(gm, "State") != null && Prop(gm, "State").ToString() == "Playing";
+        }, 3600, "pátio industrial a arrancar");
+
+        Assert.AreEqual(2, (int)StaticField(bootstrap, "BuiltMapIndex"), "Mapa construído não é o pátio industrial");
+        var current = T("MapCatalog").GetProperty("Current", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+        StringAssert.Contains("INDUSTRIAL", (string)Field(current, "name"), "Nome do mapa atual inesperado");
+
+        Assert.NotNull(GameObject.Find("CatwalkDeck"), "Catwalk do pátio não foi construído");
+        Assert.NotNull(GameObject.Find("Rail"), "Linha férrea do pátio não foi construída");
+        Assert.NotNull(GameObject.Find("BridgePipe"), "Ponte de tubagens não foi construída");
+
+        mapIndex.SetValue(null, original);
+        Assert.IsFalse(HasFatal(), "Exceções no pátio industrial:\n" + string.Join("\n---\n", errors));
+        Debug.Log("[SMOKE] Pátio industrial OK: catwalk, linha férrea e tubagens.");
     }
 }

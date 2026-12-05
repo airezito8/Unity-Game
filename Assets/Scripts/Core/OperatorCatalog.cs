@@ -67,6 +67,30 @@ public static class OperatorCatalog
             gloveLight = new Color(0.3f, 0.24f, 0.16f),
             visor = new Color(1f, 0.42f, 0.12f),
             accent = new Color(1f, 0.45f, 0.2f)
+        },
+        new OperatorDef
+        {
+            name = "ECHO",
+            role = "GUERRA ELETRÓNICA",
+            note = "Armadura branca com visor ciano. Sensores de nova geração para o Citadel 9.",
+            uniform = new Color(0.72f, 0.76f, 0.8f),
+            gear = new Color(0.13f, 0.16f, 0.2f),
+            glove = new Color(0.1f, 0.12f, 0.15f),
+            gloveLight = new Color(0.55f, 0.72f, 0.8f),
+            visor = new Color(0.35f, 0.95f, 1f),
+            accent = new Color(0.3f, 0.9f, 1f)
+        },
+        new OperatorDef
+        {
+            name = "NOVA",
+            role = "VANGUARDA ORBITAL",
+            note = "Fato selado grafite e magenta. Preparado para o calor do Núcleo 07.",
+            uniform = new Color(0.16f, 0.15f, 0.2f),
+            gear = new Color(0.07f, 0.06f, 0.09f),
+            glove = new Color(0.08f, 0.07f, 0.1f),
+            gloveLight = new Color(0.32f, 0.22f, 0.38f),
+            visor = new Color(1f, 0.35f, 0.85f),
+            accent = new Color(1f, 0.32f, 0.7f)
         }
     };
 

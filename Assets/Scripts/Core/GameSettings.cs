@@ -49,7 +49,7 @@ public static class GameSettings
         InvertY = PlayerPrefs.GetInt("ob_invert_y", InvertY ? 1 : 0) == 1;
         Difficulty = PlayerPrefs.GetInt("ob_difficulty", Difficulty);
 
-        MapIndex = Mathf.Clamp(PlayerPrefs.GetInt("ob_map", MapIndex), 0, 2);
+        MapIndex = Mathf.Clamp(PlayerPrefs.GetInt("ob_map", MapIndex), 0, MapCatalog.Count - 1);
         OperatorIndex = Mathf.Clamp(PlayerPrefs.GetInt("ob_operator", OperatorIndex), 0, 3);
         HudScale = Mathf.Clamp(PlayerPrefs.GetFloat("ob_hud_scale", HudScale), 0.8f, 1.2f);
         ShowFps = PlayerPrefs.GetInt("ob_show_fps", ShowFps ? 1 : 0) == 1;

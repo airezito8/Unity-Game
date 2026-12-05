@@ -672,7 +672,8 @@ public class MainMenu : MonoBehaviour
             var op = OperatorCatalog.All[i];
 
             var rt = NewRT("Operator" + i, page);
-            Place(rt, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(i * 276f, 0f), new Vector2(262f, 330f));
+            Place(rt, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2((i % 3) * 272f, -(i / 3) * 350f), new Vector2(246f, 300f));
 
             var bg = rt.gameObject.AddComponent<Image>();
             bg.color = new Color(1f, 1f, 1f, 0.035f);
@@ -691,27 +692,27 @@ public class MainMenu : MonoBehaviour
             btn.onClick.AddListener(delegate { GameSettings.OperatorIndex = index; ApplyOperator(); });
 
             var swatch = NewImage("Swatch", rt, op.uniform);
-            Place(swatch.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -62f), new Vector2(230f, 108f));
+            Place(swatch.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -54f), new Vector2(214f, 92f));
 
             var head = NewImage("Head", swatch.rectTransform, op.visor);
-            Place(head.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(34f, 34f));
+            Place(head.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -17f), new Vector2(28f, 28f));
 
             var torso = NewImage("Torso", swatch.rectTransform, op.gear);
-            Place(torso.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(76f, 56f));
+            Place(torso.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 7f), new Vector2(64f, 46f));
 
-            var name = NewText("Name", rt, op.name, 24, TextAnchor.UpperCenter, Soft);
-            Place(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -178f), new Vector2(240f, 30f));
+            var name = NewText("Name", rt, op.name, 22, TextAnchor.UpperCenter, Soft);
+            Place(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -154f), new Vector2(230f, 28f));
 
-            var role = NewText("Role", rt, op.role, 13, TextAnchor.UpperCenter, Accent);
-            Place(role.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -208f), new Vector2(240f, 20f));
+            var role = NewText("Role", rt, op.role, 12, TextAnchor.UpperCenter, Accent);
+            Place(role.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -182f), new Vector2(230f, 18f));
 
-            var note = NewText("Note", rt, op.note, 12, TextAnchor.UpperCenter, Muted);
+            var note = NewText("Note", rt, op.note, 11, TextAnchor.UpperCenter, Muted);
             note.fontStyle = FontStyle.Normal;
             note.horizontalOverflow = HorizontalWrapMode.Wrap;
-            Place(note.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -232f), new Vector2(232f, 86f));
+            Place(note.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -204f), new Vector2(224f, 74f));
 
             var bar = NewImage("Select", rt, op.accent);
-            Place(bar.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(262f, 4f));
+            Place(bar.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(246f, 4f));
 
             operatorTiles.Add(new OperatorTile { root = rt.gameObject, bg = bg, bar = bar, name = name, role = role });
         }
